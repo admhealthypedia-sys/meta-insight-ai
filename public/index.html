@@ -553,16 +553,58 @@ async function doSync(){
 }
 
 function getAct(arr,type){if(!Array.isArray(arr))return 0;var x=arr.find(a=>a.action_type===type);return x?parseFloat(x.value||0):0;}
-function getLeads(a){return['lead','complete_registration','contact','offsite_conversion.fb_pixel_contact','onsite_conversion.lead_grouped','schedule','find_location'].reduce((s,t)=>s+getAct(a,t),0);}
-function getMsgs(a){return['onsite_conversion.messaging_conversation_started_7d','onsite_conversion.messaging_first_reply','onsite_conversion.post_save','onsite_conversion.send_message'].reduce((s,t)=>s+getAct(a,t),0);}
+function getLeads(a){
+  // Semua action type Meta yang dihitung sebagai "kontak/lead"
+  // Sesuai dengan Meta Ads Manager: Leads, Contact, Complete Registration
+  return[
+    'lead',                                    // Lead form ads
+    'contact',                                 // Tombol contact
+    'complete_registration',                   // Registrasi
+    'offsite_conversion.fb_pixel_contact',     // Pixel contact event
+    'offsite_conversion.fb_pixel_lead',        // Pixel lead event
+    'onsite_conversion.lead_grouped',          // Lead di dalam FB/IG
+    'onsite_conversion.flow_complete',         // Flow completion
+    'schedule',                                // Schedule appointment
+    'find_location',                           // Find location
+    'submit_application',                      // Submit application
+    'subscribe',                               // Subscribe
+    'start_trial'                              // Trial
+  ].reduce((s,t)=>s+getAct(a,t),0);
+}
+function getMsgs(a){
+  // Semua action type pesan masuk Meta
+  return[
+    'onsite_conversion.messaging_conversation_started_7d',
+    'onsite_conversion.messaging_conversation_started_30d',
+    'onsite_conversion.messaging_first_reply',
+    'onsite_conversion.send_message',
+    'onsite_conversion.post_save',
+    'omni_initiated_checkout',
+    'omni_achievement_unlocked'
+  ].reduce((s,t)=>s+getAct(a,t),0);
+}
 
 async function pullInsights(){
-  var fields=['campaign_id','campaign_name','spend','impressions','reach','clicks','ctr','cpc','cpm','frequency','purchase_roas','date_start','date_stop','actions','action_values'].join(',');
+  // action_values wajib untuk revenue, actions wajib untuk lead/contact/pesan
+  var fields=[
+    'campaign_id','campaign_name','spend','impressions','reach','clicks',
+    'ctr','cpc','cpm','frequency','purchase_roas',
+    'date_start','date_stop',
+    'actions',        // semua action (lead, contact, purchase, dll)
+    'action_values',  // nilai rupiah per action (untuk revenue)
+    'outbound_clicks' // klik ke luar FB
+  ].join(',');
   var tr=encodeURIComponent(JSON.stringify({since:dago(89),until:today()}));
-  var url='https://graph.facebook.com/'+G.ver+'/'+G.acc+'/insights?level=campaign&time_increment=1&time_range='+tr+'&limit=500&fields='+fields+'&access_token='+G.token;
+  // action_report_time=conversion agar sesuai dengan Meta Ads Manager
+  var url='https://graph.facebook.com/'+G.ver+'/'+G.acc+'/insights?level=campaign&time_increment=1&time_range='+tr+'&action_report_time=conversion&limit=500&fields='+fields+'&access_token='+G.token;
   var res=[],nx=url;
   while(nx){var r=await fetch(nx);var d=await r.json();if(d.error)throw new Error(d.error.message);if(d.data)res=res.concat(d.data);nx=d.paging?.next||null;}
   G.raw=res;
+  // Debug: log semua action types yang diterima dari Meta API
+  var allTypes=new Set();
+  res.forEach(x=>{if(Array.isArray(x.actions))x.actions.forEach(a=>allTypes.add(a.action_type));});
+  console.log('[Meta Insight] Action types dari API:',Array.from(allTypes).sort().join(', '));
+  console.log('[Meta Insight] Total rows:',res.length);
 }
 async function pullCampaigns(){
   var url='https://graph.facebook.com/'+G.ver+'/'+G.acc+'/campaigns?fields=id,name,status,objective&access_token='+G.token;
@@ -577,8 +619,9 @@ function periodLbl(){if(G.preset===1)return'Hari ini';if(G.preset===7)return'7 h
 function rerender(){
   var data=filterData();
   var latest=data.reduce((m,x)=>x.date_start>m?x.date_start:m,'');
-  var lrows=data.filter(x=>x.date_start===latest);
-  var kpi=calcKPI(data),trend=calcTrend(data),health=calcHealth(lrows),funnel=calcFunnel(lrows),recs=calcRecs(kpi,health,funnel),camps=calcCamps(lrows);
+  // Funnel & campaign: gunakan SEMUA data periode yang difilter (bukan hanya hari terakhir)
+  // agar cocok dengan tampilan Meta Ads Manager
+  var kpi=calcKPI(data),trend=calcTrend(data),health=calcHealth(data),funnel=calcFunnel(data),recs=calcRecs(kpi,health,funnel),camps=calcCamps(data);
   G.snap={kpi,health,funnel,recs,camps,period:periodLbl(),dateRange:G.from+' s/d '+G.to};
   renderKPI(kpi);renderHealth(health);renderFunnel(funnel,latest);
   renderCamps(camps);renderCampsFull(camps);renderRecs(recs);drawTrend(trend);
@@ -588,9 +631,17 @@ function rerender(){
 }
 
 function calcKPI(data){
-  var spend=0,rev=0,roas=[],ctr=[];
-  data.forEach(x=>{spend+=parseFloat(x.spend||0);rev+=getAct(x.action_values,'purchase');if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));if(x.ctr)ctr.push(parseFloat(x.ctr||0));});
-  return{spend,rev,roas:avg(roas),ctr:avg(ctr)};
+  var spend=0,rev=0,ctr=[];
+  data.forEach(x=>{
+    spend+=parseFloat(x.spend||0);
+    // Revenue dari action_values purchase (nilai rupiah)
+    rev+=getAct(x.action_values,'purchase');
+    if(x.ctr)ctr.push(parseFloat(x.ctr||0));
+  });
+  // ROAS = total revenue / total spend (bukan avg dari purchase_roas API)
+  // Ini yang cocok dengan perhitungan Meta Ads Manager
+  var roas=spend>0?rev/spend:0;
+  return{spend,rev,roas,ctr:avg(ctr)};
 }
 function calcTrend(data){
   var by={};
@@ -598,9 +649,19 @@ function calcTrend(data){
   return Object.entries(by).sort((a,b)=>a[0]>b[0]?1:-1);
 }
 function calcHealth(rows){
-  var cpc=[],cpm=[],freq=[],roas=[],ctr=[],pur=0;
-  rows.forEach(x=>{if(x.cpc)cpc.push(parseFloat(x.cpc));if(x.cpm)cpm.push(parseFloat(x.cpm));if(x.frequency)freq.push(parseFloat(x.frequency));if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));if(x.ctr)ctr.push(parseFloat(x.ctr||0));pur+=getAct(x.actions,'purchase');});
-  var r=avg(roas),ct=avg(ctr),ac=avg(cpc),ap=avg(cpm),af=avg(freq);
+  var cpc=[],cpm=[],freq=[],ctr=[],pur=0,totalSpend=0,totalRev=0;
+  rows.forEach(x=>{
+    if(x.cpc)cpc.push(parseFloat(x.cpc));
+    if(x.cpm)cpm.push(parseFloat(x.cpm));
+    if(x.frequency)freq.push(parseFloat(x.frequency));
+    if(x.ctr)ctr.push(parseFloat(x.ctr||0));
+    pur+=getAct(x.actions,'purchase');
+    totalSpend+=parseFloat(x.spend||0);
+    totalRev+=getAct(x.action_values,'purchase');
+  });
+  // ROAS = total revenue / total spend (konsisten dengan calcKPI)
+  var r=totalSpend>0?totalRev/totalSpend:0;
+  var ct=avg(ctr),ac=avg(cpc),ap=avg(cpm),af=avg(freq);
   var sc=0;
   if(r>=5)sc+=30;else if(r>=3)sc+=20;else if(r>=1)sc+=10;
   if(ct>=3)sc+=20;else if(ct>=2)sc+=15;else if(ct>=1)sc+=10;
@@ -622,19 +683,49 @@ function calcFunnel(rows){
 }
 function calcRecs(kpi,h,f){
   var r=[];
-  if(kpi.ctr>=3)r.push({t:'success',m:'CTR di atas rata-rata. Creative bekerja dengan baik.'});
-  if(kpi.roas<5)r.push({t:'danger',m:'ROAS masih rendah (target 5x). Evaluasi audience dan offer Anda.'});
-  if(h.pur<=0&&f.lead<=0&&f.msg<=0)r.push({t:'danger',m:'Belum ada konversi hari ini. Periksa funnel Anda.'});
-  if(h.freq>3)r.push({t:'warning',m:'Frequency tinggi ('+h.freq.toFixed(1)+'x). Audience mulai jenuh.'});
-  if(h.cpc>2000)r.push({t:'warning',m:'CPC mahal ('+fRp(h.cpc)+'). Perbaiki CTR untuk turunkan biaya.'});
-  if(f.clk>0&&f.lpv>0&&(f.lpv/f.clk)*100<70)r.push({t:'warning',m:'Landing page view rendah. Cek kecepatan halaman.'});
-  if(f.lpv>0&&f.atc>0&&(f.atc/f.lpv)*100<5)r.push({t:'warning',m:'Add to cart rendah. Evaluasi halaman produk.'});
-  if(kpi.roas>=5&&h.pur>=3)r.push({t:'success',m:'ROAS ≥5x! Campaign layak untuk scale budget.'});
+  // ROAS sudah dihitung revenue/spend, sama dengan Meta Ads Manager
+  if(kpi.roas>=5)r.push({t:'success',m:'ROAS '+kpi.roas.toFixed(2)+'x — di atas target 5x! Campaign layak untuk scale budget.'});
+  else if(kpi.roas>=3)r.push({t:'warning',m:'ROAS '+kpi.roas.toFixed(2)+'x — mendekati target. Optimasi audience untuk capai 5x.'});
+  else r.push({t:'danger',m:'ROAS '+kpi.roas.toFixed(2)+'x — masih rendah dari target 5x. Evaluasi audience dan offer Anda.'});
+  if(kpi.ctr>=3)r.push({t:'success',m:'CTR '+kpi.ctr.toFixed(2)+'% — di atas rata-rata. Creative bekerja dengan baik.'});
+  else r.push({t:'warning',m:'CTR '+kpi.ctr.toFixed(2)+'% — di bawah target 3%. Perbarui creative iklan.'});
+  if(h.pur<=0&&f.lead<=0&&f.msg<=0)r.push({t:'danger',m:'Belum ada konversi pada periode ini. Periksa funnel Anda.'});
+  if(h.freq>3)r.push({t:'warning',m:'Frequency '+h.freq.toFixed(1)+'x — audience mulai jenuh, perbarui creative.'});
+  if(h.cpc>2000)r.push({t:'warning',m:'CPC '+fRp(h.cpc)+' — mahal. Perbaiki CTR untuk turunkan biaya.'});
+  if(f.clk>0&&f.lpv>0&&(f.lpv/f.clk)*100<70)r.push({t:'warning',m:'LPV Rate rendah ('+(f.lpv/f.clk*100).toFixed(0)+'%). Cek kecepatan & relevansi landing page.'});
+  if(f.lpv>0&&f.atc>0&&(f.atc/f.lpv)*100<5)r.push({t:'warning',m:'Add to cart rendah ('+(f.atc/f.lpv*100).toFixed(1)+'%). Evaluasi halaman produk.'});
+  if(f.lead>0)r.push({t:'info',m:fN(f.lead)+' lead masuk dengan CPL '+fRp(f.cpl)+'. '+((f.cpl<50000)?'CPL sudah efisien.':'Pertimbangkan optimasi biaya lead.')});
   if(!r.length)r.push({t:'info',m:'Campaign berjalan normal, tidak ada isu kritis.'});
   return r;
 }
 function calcCamps(rows){
-  return rows.map(x=>({name:x.campaign_name,spend:parseFloat(x.spend||0),roas:x.purchase_roas?.length?parseFloat(x.purchase_roas[0].value||0):0,ctr:parseFloat(x.ctr||0),imp:parseInt(x.impressions||0),cpc:parseFloat(x.cpc||0),lead:getLeads(x.actions),msg:getMsgs(x.actions),obj:(G.cmpList.find(c=>c.id===x.campaign_id)||{}).objective||'—'})).sort((a,b)=>b.spend-a.spend);
+  // Agregasi per campaign_id karena ada multiple rows per campaign (time_increment=1)
+  var byId={};
+  rows.forEach(x=>{
+    var id=x.campaign_id;
+    if(!byId[id])byId[id]={name:x.campaign_name,spend:0,rev:0,imp:0,clk:0,ctr:[],cpc:[],lead:0,msg:0,obj:(G.cmpList.find(c=>c.id===id)||{}).objective||'—'};
+    var c=byId[id];
+    c.spend+=parseFloat(x.spend||0);
+    c.rev+=getAct(x.action_values,'purchase');
+    c.imp+=parseInt(x.impressions||0);
+    c.clk+=parseInt(x.clicks||0);
+    if(x.ctr)c.ctr.push(parseFloat(x.ctr||0));
+    if(x.cpc)c.cpc.push(parseFloat(x.cpc||0));
+    c.lead+=getLeads(x.actions);
+    c.msg+=getMsgs(x.actions);
+  });
+  return Object.values(byId).map(c=>({
+    name:c.name,
+    spend:c.spend,
+    roas:c.spend>0?c.rev/c.spend:0, // ROAS = revenue / spend (sama dgn Meta)
+    rev:c.rev,
+    ctr:avg(c.ctr),
+    imp:c.imp,
+    cpc:avg(c.cpc),
+    lead:c.lead,
+    msg:c.msg,
+    obj:c.obj
+  })).sort((a,b)=>b.spend-a.spend);
 }
 
 function renderKPI(k){
