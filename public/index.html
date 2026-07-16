@@ -2,510 +2,489 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meta Insight AI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
 :root{
-  --bg:#F8F8F6;--surface:#FFFFFF;--surface2:#F3F3F1;--border:#E5E4DF;--border2:#D3D1CA;
-  --txt:#1A1A18;--txt2:#5C5B57;--txt3:#9B9A95;
-  --blue:#1565C0;--blue-bg:#E8F0FE;--blue-dim:#4A90D9;
-  --green:#2E7D32;--green-bg:#E8F5E9;
-  --amber:#E65100;--amber-bg:#FFF3E0;
-  --red:#C62828;--red-bg:#FFEBEE;
-  --purple:#4527A0;--purple-bg:#EDE7F6;
-  --sidebar:210px;--topbar:56px;
-  --r:10px;--r-sm:6px;
+  --teal1:#0D7A6E;--teal2:#14A899;--teal3:#5ECEC5;--teal4:#A8EDE8;--teal5:#E0FAF8;
+  --amber:#F59E0B;--amber2:#FEF3C7;
+  --red:#EF4444;--red2:#FEE2E2;
+  --green:#10B981;--green2:#D1FAE5;
+  --blue:#3B82F6;--blue2:#DBEAFE;
+  --gray0:#F9FAFB;--gray1:#F3F4F6;--gray2:#E5E7EB;--gray3:#D1D5DB;
+  --gray4:#9CA3AF;--gray5:#6B7280;--gray6:#374151;--gray7:#111827;
+  --white:#FFFFFF;--shadow:0 2px 12px rgba(0,0,0,.08);--shadow2:0 4px 24px rgba(0,0,0,.12);
+  --r:14px;--r2:10px;--r3:8px;
   font-family:'Inter',system-ui,sans-serif;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
-html,body{height:100%;background:var(--bg);color:var(--txt)}
-a{color:inherit;text-decoration:none}
-button,input,select{font-family:inherit}
+body{background:var(--gray0);color:var(--gray7);min-height:100vh}
+button,input{font-family:inherit}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade{animation:fadein .25s ease}
+.spinning{animation:spin .7s linear infinite!important}
 
-/* ─── LAYOUT ─── */
-.app{display:flex;height:100vh;overflow:hidden}
-.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:transform .25s;z-index:100}
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:linear-gradient(160deg,#0D7A6E 0%,#0A9E8F 55%,#0EC8B6 100%);
+  display:flex;flex-direction:column;padding:24px 14px 20px;
+  position:sticky;top:0;height:100vh;overflow:hidden;
+}
+.sidebar::before{
+  content:'';position:absolute;top:-60px;right:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.06);pointer-events:none;
+}
+.logo-wrap{display:flex;align-items:center;gap:10px;padding:4px 8px;margin-bottom:32px;position:relative}
+.logo-ico{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px;color:#fff;flex-shrink:0}
+.logo-name{font-size:14px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-.01em}
+.logo-tag{font-size:10px;color:rgba(255,255,255,.65);letter-spacing:.04em}
+.nav-sec{font-size:9.5px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.1em;text-transform:uppercase;padding:0 10px;margin:8px 0 4px}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:2px;border-radius:var(--r3);font-size:13px;font-weight:500;color:rgba(255,255,255,.75);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .15s;position:relative}
+.nav-btn i{font-size:17px;flex-shrink:0}
+.nav-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav-btn.on{background:#fff;color:var(--teal1);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.nav-btn.on i{color:var(--teal1)}
+.sidebar-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.15)}
+.sync-row{display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(255,255,255,.6)}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);flex-shrink:0}
+.sdot.live{background:#4ADE80;animation:pulse 2s infinite}
+
+/* ── MOBILE TOPBAR ── */
+.mob-bar{display:none;position:sticky;top:0;z-index:200;background:#fff;border-bottom:1px solid var(--gray2);height:52px;padding:0 16px;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mob-btn{width:34px;height:34px;border-radius:var(--r3);border:none;background:var(--gray1);display:grid;place-items:center;cursor:pointer;font-size:18px;color:var(--gray6)}
+.mob-logo{font-size:14px;font-weight:700;color:var(--teal1)}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}
+
+/* ── MAIN ── */
 .main{flex:1;overflow-y:auto;min-width:0}
-.page{display:none;padding:24px;max-width:1400px;margin:0 auto}
+.page{display:none;padding:28px 28px 36px;animation:fadein .2s ease}
 .page.on{display:block}
 
-/* ─── SIDEBAR ─── */
-.logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
-.logo-ico{width:32px;height:32px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:17px;flex-shrink:0}
-.logo-name{font-size:13.5px;font-weight:600;color:var(--txt);line-height:1.2}
-.logo-tag{font-size:10px;color:var(--txt3);letter-spacing:.04em}
-.nav-sec{font-size:10px;font-weight:600;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;padding:12px 16px 5px}
-.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:1px 8px;border-radius:var(--r-sm);font-size:13px;color:var(--txt2);cursor:pointer;border:none;background:none;width:calc(100% - 16px);text-align:left;transition:background .12s,color .12s}
-.nav-btn i{font-size:16px;opacity:.6;transition:opacity .12s}
-.nav-btn:hover{background:var(--surface2);color:var(--txt)}
-.nav-btn:hover i{opacity:.9}
-.nav-btn.on{background:var(--blue-bg);color:var(--blue);font-weight:500}
-.nav-btn.on i{opacity:1;color:var(--blue)}
-.sidebar-foot{margin-top:auto;padding:12px 14px;border-top:1px solid var(--border)}
-.sync-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txt3)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0}
-.dot.live{background:#43A047;animation:pulse 2.2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-
-/* ─── TOPBAR (mobile) ─── */
-.mob-topbar{display:none;position:sticky;top:0;z-index:99;background:var(--surface);border-bottom:1px solid var(--border);height:var(--topbar);padding:0 16px;align-items:center;gap:12px}
-.mob-menu-btn{width:36px;height:36px;border-radius:var(--r-sm);border:none;background:var(--surface2);display:grid;place-items:center;cursor:pointer;font-size:18px;color:var(--txt)}
-.mob-logo{font-size:14px;font-weight:600;color:var(--txt)}
-.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99}
-
-/* ─── PAGE HEADER ─── */
-.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.ph-left h1{font-size:17px;font-weight:600;color:var(--txt)}
-.ph-meta{font-size:11.5px;color:var(--txt3);margin-top:3px;display:flex;align-items:center;gap:5px}
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.ph-title{font-size:22px;font-weight:700;color:var(--gray7);letter-spacing:-.02em}
+.ph-sub{font-size:12px;color:var(--gray4);margin-top:4px;display:flex;align-items:center;gap:5px}
 .ph-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-/* ─── CONTROLS ─── */
-.date-range{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;font-size:12px;color:var(--txt2)}
-.date-range input[type=date]{border:none;background:none;font-size:12px;color:var(--txt);font-family:inherit;outline:none;cursor:pointer;width:110px}
-.date-range input[type=date]::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer}
-.date-sep{color:var(--txt3);user-select:none}
-.preset-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:3px;gap:2px}
-.ptab{padding:5px 10px;border-radius:4px;font-size:12px;color:var(--txt2);cursor:pointer;border:none;background:none;font-family:inherit;transition:all .12s;white-space:nowrap}
-.ptab:hover{color:var(--txt)}
-.ptab.on{background:var(--blue);color:#fff;font-weight:500}
-.btn-sync{display:flex;align-items:center;gap:5px;background:var(--blue);color:#fff;border:none;padding:7px 14px;border-radius:var(--r-sm);font-size:12.5px;font-weight:500;cursor:pointer;transition:opacity .15s;white-space:nowrap;font-family:inherit}
+/* ── CONTROLS ── */
+.date-pill{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--gray2);border-radius:30px;padding:6px 14px;font-size:12px;color:var(--gray5);box-shadow:var(--shadow)}
+.date-pill input[type=date]{border:none;background:none;font-size:12px;color:var(--gray7);font-family:inherit;outline:none;cursor:pointer;width:108px}
+.date-pill input::-webkit-calendar-picker-indicator{opacity:.4;cursor:pointer}
+.presets{display:flex;background:#fff;border:1.5px solid var(--gray2);border-radius:30px;padding:3px;gap:2px;box-shadow:var(--shadow)}
+.ptab{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;color:var(--gray5);cursor:pointer;border:none;background:none;font-family:inherit;transition:all .15s}
+.ptab:hover{color:var(--gray7)}
+.ptab.on{background:linear-gradient(135deg,var(--teal1),var(--teal2));color:#fff;box-shadow:0 2px 8px rgba(13,122,110,.3)}
+.btn-sync{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--teal1),var(--teal2));color:#fff;border:none;padding:8px 18px;border-radius:30px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 3px 12px rgba(13,122,110,.35);transition:opacity .15s;white-space:nowrap;font-family:inherit}
 .btn-sync:hover{opacity:.88}
 .btn-sync:disabled{opacity:.5;cursor:not-allowed}
 .btn-sync i{font-size:14px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.spinning{animation:spin .7s linear infinite}
 
-/* ─── ALERTS ─── */
-.alert{display:none;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r-sm);font-size:12.5px;margin-bottom:16px}
-.alert.err{background:var(--red-bg);color:var(--red);border:1px solid #FFCDD2}
-.alert.ok{background:var(--green-bg);color:var(--green);border:1px solid #C8E6C9}
+/* ── ALERT ── */
+.err-bar{display:none;align-items:center;gap:8px;background:var(--red2);border:1px solid #FECACA;color:var(--red);padding:10px 14px;border-radius:var(--r2);font-size:12.5px;margin-bottom:18px}
 
-/* ─── KPI ─── */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
-.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:0}
-.kpi.blue::before{background:var(--blue)}
-.kpi.green::before{background:var(--green)}
-.kpi.amber::before{background:var(--amber)}
-.kpi.purple::before{background:var(--purple)}
-.kpi-lbl{font-size:10.5px;color:var(--txt3);letter-spacing:.04em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
-.kpi-lbl i{font-size:13px}
-.kpi-val{font-size:21px;font-weight:600;color:var(--txt);line-height:1}
-.kpi-sub{font-size:10.5px;color:var(--txt3);margin-top:5px}
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray2);position:relative;overflow:hidden}
+.kpi-stripe{position:absolute;top:0;left:0;width:100%;height:4px;border-radius:var(--r) var(--r) 0 0}
+.kpi-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;margin-bottom:12px}
+.kpi-lbl{font-size:11px;font-weight:500;color:var(--gray4);letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+.kpi-val{font-size:22px;font-weight:700;color:var(--gray7);letter-spacing:-.02em;line-height:1}
+.kpi-sub{font-size:11px;margin-top:6px;color:var(--gray4)}
 .kpi-sub.good{color:var(--green)}
 .kpi-sub.bad{color:var(--red)}
 
-/* ─── GRID LAYOUTS ─── */
-.g2{display:grid;grid-template-columns:1fr 200px;gap:10px;margin-bottom:10px}
-.g2b{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:10px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
-.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
-.card-ttl{font-size:12.5px;font-weight:500;color:var(--txt);display:flex;align-items:center;gap:6px}
-.card-ttl i{font-size:14px;color:var(--txt3)}
-.chart-leg{display:flex;gap:12px}
-.leg{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--txt3)}
-.leg-line{width:12px;height:2px;border-radius:1px;flex-shrink:0}
+/* ── CARDS ── */
+.card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray2)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px}
+.card-ttl{font-size:13.5px;font-weight:600;color:var(--gray7);display:flex;align-items:center;gap:7px}
+.card-ttl i{font-size:16px;color:var(--teal1)}
+.chart-leg{display:flex;gap:14px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray4)}
+.leg-dot{width:10px;height:3px;border-radius:2px}
 
-/* ─── HEALTH ─── */
-.health-body{display:flex;flex-direction:column;align-items:center;padding:6px 0 0}
-.h-ring{width:86px;height:86px;border-radius:50%;border:3px solid var(--border2);background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:12px;transition:all .3s}
-.h-score{font-size:27px;font-weight:600;line-height:1}
-.h-unit{font-size:9px;color:var(--txt3);margin-top:1px}
-.h-status{font-size:12.5px;font-weight:500;margin-bottom:4px}
-.h-msg{font-size:10.5px;color:var(--txt3);text-align:center;line-height:1.5}
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 210px;gap:14px;margin-bottom:14px}
+.g2b{display:grid;grid-template-columns:1fr 230px;gap:14px;margin-bottom:14px}
 
-/* ─── FUNNEL ─── */
+/* ── HEALTH SCORE ── */
+.health-body{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.h-ring{width:100px;height:100px;border-radius:50%;border:4px solid var(--gray2);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:14px;transition:all .4s}
+.h-num{font-size:30px;font-weight:700;line-height:1}
+.h-unit{font-size:10px;color:var(--gray4);margin-top:1px}
+.h-status{font-size:13px;font-weight:600;margin-bottom:5px}
+.h-msg{font-size:11px;color:var(--gray4);text-align:center;line-height:1.6}
+
+/* ── FUNNEL ── */
 .funnel-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:0}
-.f-step{text-align:center;padding:14px 4px 10px;border-right:1px solid var(--border)}
+.f-step{text-align:center;padding:16px 4px 12px;border-right:1px solid var(--gray2)}
 .f-step:last-child{border-right:none}
-.f-num{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:3px}
-.f-lbl{font-size:9.5px;color:var(--txt3);line-height:1.35}
-.f-bar{height:3px;background:var(--blue-bg);border-radius:2px;margin:8px auto 0;width:50%}
-.f-fill{height:100%;background:var(--blue-dim);border-radius:2px;transition:width .4s ease}
-.f-extra{font-size:9px;color:var(--txt3);margin-top:5px;line-height:1.4;min-height:24px}
-.f-extra.cost{color:var(--amber);font-weight:500}
+.f-num{font-size:16px;font-weight:700;color:var(--teal1);margin-bottom:3px}
+.f-lbl{font-size:9.5px;color:var(--gray4);line-height:1.35;font-weight:500}
+.f-bar{height:4px;background:var(--teal5);border-radius:2px;margin:8px auto 0;width:55%}
+.f-fill{height:100%;background:linear-gradient(90deg,var(--teal1),var(--teal2));border-radius:2px;transition:width .5s ease}
+.f-extra{font-size:9.5px;color:var(--gray4);margin-top:5px;line-height:1.4;min-height:20px}
+.f-extra.cost{color:var(--amber);font-weight:600}
 
-/* ─── TABLE ─── */
+/* ── TABLE ── */
 .tbl-wrap{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-.tbl th{text-align:left;font-size:10px;font-weight:600;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
-.tbl td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.tbl th{text-align:left;font-size:10.5px;font-weight:600;color:var(--gray4);letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-bottom:1.5px solid var(--gray2);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--gray1);color:var(--gray6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0}
 .tbl tr:last-child td{border-bottom:none}
-.tbl tbody tr:hover td{background:var(--surface2)}
-.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:9.5px;font-weight:600;white-space:nowrap}
-.badge.critical{background:var(--red-bg);color:var(--red)}
-.badge.optimize{background:var(--amber-bg);color:var(--amber)}
-.badge.healthy{background:var(--green-bg);color:var(--green)}
+.tbl tbody tr:hover td{background:var(--teal5)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge.critical{background:var(--red2);color:var(--red)}
+.badge.optimize{background:var(--amber2);color:#92400E}
+.badge.healthy{background:var(--green2);color:#065F46}
 
-/* ─── RECS ─── */
-.rec-list{display:flex;flex-direction:column;gap:5px}
-.rec{display:flex;align-items:flex-start;gap:7px;padding:8px 9px;border-radius:var(--r-sm);font-size:11.5px;line-height:1.5}
-.rec i{font-size:13px;flex-shrink:0;margin-top:.5px}
-.rec.success{background:var(--green-bg);color:var(--green)}
-.rec.danger{background:var(--red-bg);color:var(--red)}
-.rec.warning{background:var(--amber-bg);color:var(--amber)}
-.rec.info{background:var(--blue-bg);color:var(--blue)}
+/* ── RECS ── */
+.rec-list{display:flex;flex-direction:column;gap:6px}
+.rec{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:var(--r3);font-size:12px;line-height:1.55;font-weight:500}
+.rec i{font-size:14px;flex-shrink:0;margin-top:1px}
+.rec.success{background:var(--green2);color:#065F46}
+.rec.danger{background:var(--red2);color:#991B1B}
+.rec.warning{background:var(--amber2);color:#92400E}
+.rec.info{background:var(--blue2);color:#1E40AF}
 
-/* ─── AI PAGE ─── */
-.ai-wrap{display:flex;flex-direction:column;gap:14px}
-.ai-inp-row{display:flex;gap:8px}
-.ai-inp-row input{flex:1;padding:10px 14px;font-size:13px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--txt);transition:border-color .15s;min-width:0}
-.ai-inp-row input:focus{outline:none;border-color:var(--blue)}
-.ai-send{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:var(--r-sm);font-size:14px;cursor:pointer;display:flex;align-items:center;transition:opacity .15s;flex-shrink:0}
-.ai-send:hover{opacity:.85}
-.ai-send:disabled{opacity:.5;cursor:not-allowed}
-.ai-resp{padding:16px;background:var(--surface2);border-radius:var(--r-sm);font-size:13px;color:var(--txt);line-height:1.75;min-height:80px;white-space:pre-wrap;border:1px solid var(--border)}
-.ai-resp.loading{color:var(--txt3);font-style:italic}
-.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.qbtn{padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);font-size:11.5px;color:var(--txt2);cursor:pointer;text-align:left;line-height:1.45;font-family:inherit;transition:background .12s;display:flex;align-items:flex-start;gap:6px}
-.qbtn:hover{background:var(--surface2);color:var(--txt)}
-.qbtn i{font-size:13px;flex-shrink:0;margin-top:1px;color:var(--blue)}
+/* ── AI PAGE ── */
+.ai-wrap{display:flex;flex-direction:column;gap:16px}
+.ai-inp{display:flex;gap:8px}
+.ai-inp input{flex:1;padding:11px 16px;font-size:13px;border:1.5px solid var(--gray2);border-radius:30px;background:#fff;color:var(--gray7);min-width:0;box-shadow:var(--shadow);transition:border-color .15s}
+.ai-inp input:focus{outline:none;border-color:var(--teal2)}
+.ai-send{background:linear-gradient(135deg,var(--teal1),var(--teal2));color:#fff;border:none;padding:11px 18px;border-radius:30px;font-size:15px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(13,122,110,.3);transition:opacity .15s;display:flex;align-items:center}
+.ai-send:hover{opacity:.88}
+.ai-send:disabled{opacity:.45;cursor:not-allowed}
+.ai-resp{padding:18px;background:var(--gray0);border-radius:var(--r2);font-size:13px;color:var(--gray6);line-height:1.8;min-height:90px;white-space:pre-wrap;border:1.5px solid var(--gray2)}
+.ai-resp.loading{color:var(--gray4);font-style:italic}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qbtn{padding:11px 14px;border:1.5px solid var(--gray2);border-radius:var(--r2);background:#fff;font-size:12px;color:var(--gray6);cursor:pointer;text-align:left;line-height:1.5;font-family:inherit;transition:all .15s;display:flex;align-items:flex-start;gap:7px;box-shadow:var(--shadow)}
+.qbtn:hover{border-color:var(--teal2);color:var(--teal1);background:var(--teal5)}
+.qbtn i{font-size:15px;flex-shrink:0;margin-top:1px;color:var(--teal2)}
 
-/* ─── SETTINGS ─── */
-.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:10.5px;font-weight:600;color:var(--txt3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
-.field input{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--txt);font-family:inherit;transition:border-color .15s}
-.field input:focus{outline:none;border-color:var(--blue)}
-.cfg-save{width:100%;background:var(--blue);color:#fff;border:none;padding:10px;border-radius:var(--r-sm);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;margin-top:2px;transition:opacity .15s}
+/* ── SETTINGS ── */
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--gray5);letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+.field input{width:100%;padding:10px 14px;font-size:13px;border:1.5px solid var(--gray2);border-radius:var(--r3);background:#fff;color:var(--gray7);font-family:inherit;transition:border-color .15s}
+.field input:focus{outline:none;border-color:var(--teal2)}
+.cfg-save{width:100%;background:linear-gradient(135deg,var(--teal1),var(--teal2));color:#fff;border:none;padding:11px;border-radius:var(--r3);font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(13,122,110,.3);transition:opacity .15s}
 .cfg-save:hover{opacity:.88}
-.cfg-msg{font-size:11.5px;text-align:center;margin-top:8px;min-height:15px}
-.conn-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.cfg-msg{font-size:12px;text-align:center;margin-top:9px;min-height:16px}
+.conn-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--gray1);font-size:12.5px}
 .conn-row:last-child{border-bottom:none}
-.conn-k{color:var(--txt3)}
-.conn-v{color:var(--txt);font-weight:500;text-align:right}
+.conn-k{color:var(--gray4);font-weight:500}
+.conn-v{color:var(--gray7);font-weight:600;text-align:right}
+.sec-lbl{font-size:10.5px;font-weight:600;color:var(--gray4);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.link-btn{font-size:11.5px;color:var(--gray4);background:none;border:1.5px solid var(--gray2);padding:5px 12px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:500;transition:all .15s}
+.link-btn:hover{border-color:var(--teal2);color:var(--teal1)}
+.empty-td{text-align:center;padding:28px 0;color:var(--gray4);font-size:12.5px}
+.empty-td i{font-size:28px;display:block;margin:0 auto 8px;opacity:.3}
 
-.sec-lbl{font-size:10px;font-weight:600;color:var(--txt3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+/* ── STATUS CHIP ── */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600}
+.chip.connected{background:var(--green2);color:#065F46}
+.chip.disconnected{background:var(--gray1);color:var(--gray5)}
 
-/* ─── VIEW ALL BTN ─── */
-.link-btn{font-size:11px;color:var(--txt3);background:none;border:1px solid var(--border);padding:4px 10px;border-radius:var(--r-sm);cursor:pointer;font-family:inherit;transition:background .12s}
-.link-btn:hover{background:var(--surface2);color:var(--txt)}
-
-/* ─── RESPONSIVE ─── */
-@media(max-width:1024px){
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
   .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .g2{grid-template-columns:1fr}
-  .g2b{grid-template-columns:1fr}
-  .cfg-grid{grid-template-columns:1fr}
+  .g2,.g2b,.cfg-grid{grid-template-columns:1fr}
   .funnel-grid{grid-template-columns:repeat(4,1fr)}
   .f-step:nth-child(4){border-right:none}
-  .f-step:nth-child(5){border-top:1px solid var(--border)}
-  .f-step:nth-child(6){border-top:1px solid var(--border)}
-  .f-step:nth-child(7){border-top:1px solid var(--border)}
-  .f-step:nth-child(8){border-top:1px solid var(--border);border-right:none}
+  .f-step:nth-child(n+5){border-top:1px solid var(--gray2)}
 }
 @media(max-width:768px){
-  .app{flex-direction:column;height:auto;overflow:visible}
-  .sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);width:240px;box-shadow:4px 0 24px rgba(0,0,0,.12)}
-  .sidebar.open{transform:translateX(0)}
+  .shell{flex-direction:column}
+  .sidebar{position:fixed;top:0;left:0;height:100%;width:240px;transform:translateX(-110%);transition:transform .25s;z-index:300}
+  .sidebar.open{transform:none}
   .backdrop.show{display:block}
-  .mob-topbar{display:flex}
-  .main{overflow-y:visible}
-  .page{padding:14px}
-  .ph{gap:8px}
-  .ph-right{gap:6px;width:100%}
-  .date-range{flex:1}
-  .date-range input[type=date]{width:90px}
-  .preset-tabs{flex:1;justify-content:space-between}
-  .btn-sync{flex:0}
-  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .mob-bar{display:flex}
+  .page{padding:16px 14px 28px}
+  .ph{gap:10px}
+  .ph-right{width:100%;gap:6px}
+  .date-pill{flex:1}
+  .date-pill input[type=date]{width:88px}
+  .presets{justify-content:space-around}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .funnel-grid{grid-template-columns:repeat(2,1fr)}
   .f-step:nth-child(2n){border-right:none}
-  .f-step:not(:nth-child(1)):not(:nth-child(2)){border-top:1px solid var(--border)}
-  .g2,.g2b,.cfg-grid{grid-template-columns:1fr}
+  .f-step:nth-child(n+3){border-top:1px solid var(--gray2)}
   .qgrid{grid-template-columns:1fr}
-  .tbl td,.tbl th{padding:7px 8px;font-size:11px}
+  .g2,.g2b,.cfg-grid{grid-template-columns:1fr}
 }
 @media(max-width:420px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .kpi-val{font-size:17px}
-  .date-range input[type=date]{width:82px;font-size:11px}
-  .preset-tabs{display:none}
-  .ph-right{flex-wrap:nowrap}
+  .kpi-val{font-size:18px}
+  .presets{display:none}
+  .ph-title{font-size:18px}
 }
-
-/* ─── EMPTY STATES ─── */
-.empty{text-align:center;padding:28px 0;color:var(--txt3);font-size:12.5px}
-.empty i{font-size:28px;display:block;margin:0 auto 8px;opacity:.35}
 </style>
 </head>
 <body>
+<div class="backdrop" id="backdrop" onclick="closeSb()"></div>
+<div class="shell">
 
-<!-- backdrop for mobile sidebar -->
-<div class="backdrop" id="backdrop" onclick="closeSidebar()"></div>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-ico"><i class="ti ti-chart-dots-2"></i></div>
+    <div><div class="logo-name">Meta Insight</div><div class="logo-tag">AI Analytics</div></div>
+  </div>
+  <div class="nav-sec">Menu</div>
+  <button class="nav-btn on" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+  <button class="nav-btn" onclick="go('campaigns',this)"><i class="ti ti-speakerphone"></i>Campaigns</button>
+  <button class="nav-btn" onclick="go('ai',this)"><i class="ti ti-robot"></i>AI Analyst</button>
+  <button class="nav-btn" onclick="go('settings',this)"><i class="ti ti-settings"></i>Settings</button>
+  <div class="sidebar-foot">
+    <div class="sync-row"><div class="sdot" id="liveDot"></div><span id="syncLbl">Belum disinkronkan</span></div>
+  </div>
+</aside>
 
-<div class="app">
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="logo">
-      <div class="logo-ico"><i class="ti ti-chart-dots-2"></i></div>
-      <div><div class="logo-name">Meta Insight</div><div class="logo-tag">AI Analytics</div></div>
-    </div>
-    <div class="nav-sec">Menu</div>
-    <button class="nav-btn on" onclick="goPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
-    <button class="nav-btn" onclick="goPage('campaigns',this)"><i class="ti ti-speakerphone"></i>Campaigns</button>
-    <button class="nav-btn" onclick="goPage('ai',this)"><i class="ti ti-robot"></i>AI Analyst</button>
-    <button class="nav-btn" onclick="goPage('settings',this)"><i class="ti ti-settings"></i>Settings</button>
-    <div class="sidebar-foot">
-      <div class="sync-row"><div class="dot" id="liveDot"></div><span id="syncLbl">Belum disinkronkan</span></div>
-    </div>
-  </aside>
+<div class="main">
+  <!-- MOBILE BAR -->
+  <div class="mob-bar">
+    <button class="mob-btn" onclick="openSb()"><i class="ti ti-menu-2"></i></button>
+    <span class="mob-logo">Meta Insight AI</span>
+  </div>
 
-  <div class="main">
-    <!-- MOBILE TOPBAR -->
-    <div class="mob-topbar">
-      <button class="mob-menu-btn" onclick="openSidebar()"><i class="ti ti-menu-2"></i></button>
-      <div class="mob-logo">Meta Insight AI</div>
-    </div>
-
-    <!-- ═══ DASHBOARD ═══ -->
-    <div class="page on" id="pg-dashboard">
-      <div class="ph">
-        <div class="ph-left">
-          <h1>Dashboard</h1>
-          <div class="ph-meta"><i class="ti ti-calendar" style="font-size:11px"></i><span id="dateLabel">—</span></div>
-        </div>
-        <div class="ph-right">
-          <div class="date-range">
-            <i class="ti ti-calendar-event" style="font-size:13px;color:var(--txt3)"></i>
-            <input type="date" id="dfrom" onchange="onDateChange()">
-            <span class="date-sep">–</span>
-            <input type="date" id="dto" onchange="onDateChange()">
-          </div>
-          <div class="preset-tabs">
-            <button class="ptab" onclick="preset(1,this)">Hari ini</button>
-            <button class="ptab" onclick="preset(7,this)">7H</button>
-            <button class="ptab on" onclick="preset(30,this)">30H</button>
-            <button class="ptab" onclick="preset(0,this)">Semua</button>
-          </div>
-          <button class="btn-sync" id="syncBtn" onclick="doSync()"><i class="ti ti-refresh" id="syncIco"></i>Sync</button>
-        </div>
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page on" id="pg-dashboard">
+    <div class="ph">
+      <div>
+        <div class="ph-title">Dashboard</div>
+        <div class="ph-sub"><i class="ti ti-calendar" style="font-size:12px"></i><span id="dateLabel">—</span></div>
       </div>
-      <div class="alert err" id="errBar"><i class="ti ti-alert-circle"></i><span id="errTxt"></span></div>
-
-      <!-- KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi blue"><div class="kpi-lbl"><i class="ti ti-cash"></i>Total Spend</div><div class="kpi-val" id="kSpend">—</div><div class="kpi-sub" id="kSpendS">—</div></div>
-        <div class="kpi green"><div class="kpi-lbl"><i class="ti ti-coin"></i>Revenue</div><div class="kpi-val" id="kRev">—</div><div class="kpi-sub" id="kRevS">—</div></div>
-        <div class="kpi amber"><div class="kpi-lbl"><i class="ti ti-trending-up"></i>ROAS</div><div class="kpi-val" id="kRoas">—</div><div class="kpi-sub" id="kRoasS">target ≥ 5.0</div></div>
-        <div class="kpi purple"><div class="kpi-lbl"><i class="ti ti-cursor"></i>CTR rata-rata</div><div class="kpi-val" id="kCtr">—</div><div class="kpi-sub" id="kCtrS">target ≥ 3%</div></div>
-      </div>
-
-      <!-- Chart + Health -->
-      <div class="g2">
-        <div class="card">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ti ti-chart-line"></i>Trend Spend & Revenue</div>
-            <div class="chart-leg">
-              <div class="leg"><div class="leg-line" style="background:var(--blue)"></div>Spend</div>
-              <div class="leg"><div class="leg-line" style="background:var(--green);"></div>Revenue</div>
-            </div>
-          </div>
-          <div style="position:relative;width:100%;height:170px">
-            <canvas id="trendCvs"></canvas>
-          </div>
+      <div class="ph-right">
+        <div class="date-pill">
+          <i class="ti ti-calendar-event" style="font-size:14px;color:var(--teal2)"></i>
+          <input type="date" id="dfrom" onchange="onDateChange()">
+          <span style="color:var(--gray3)">–</span>
+          <input type="date" id="dto" onchange="onDateChange()">
         </div>
-        <div class="card" style="display:flex;flex-direction:column">
-          <div class="card-hd"><div class="card-ttl"><i class="ti ti-heart-rate-monitor"></i>Health score</div></div>
-          <div class="health-body">
-            <div class="h-ring" id="hRing">
-              <div class="h-score" id="hScore">—</div>
-              <div class="h-unit">/100</div>
-            </div>
-            <div class="h-status" id="hStatus">—</div>
-            <div class="h-msg" id="hMsg">Sync untuk melihat skor kesehatan campaign Anda</div>
-          </div>
+        <div class="presets">
+          <button class="ptab" onclick="preset(1,this)">Hari ini</button>
+          <button class="ptab on" onclick="preset(30,this)">30H</button>
+          <button class="ptab" onclick="preset(7,this)">7H</button>
+          <button class="ptab" onclick="preset(0,this)">Semua</button>
         </div>
+        <button class="btn-sync" id="syncBtn" onclick="doSync()"><i class="ti ti-refresh" id="syncIco"></i>Sync Meta</button>
       </div>
+    </div>
+    <div class="err-bar" id="errBar"><i class="ti ti-alert-circle"></i><span id="errTxt"></span></div>
 
-      <!-- Funnel -->
-      <div class="card" style="margin-bottom:10px">
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-stripe" style="background:linear-gradient(90deg,var(--teal1),var(--teal2))"></div>
+        <div class="kpi-ico" style="background:var(--teal5);color:var(--teal1)"><i class="ti ti-cash"></i></div>
+        <div class="kpi-lbl">Total Spend</div>
+        <div class="kpi-val" id="kSpend">—</div>
+        <div class="kpi-sub" id="kSpendS">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-stripe" style="background:linear-gradient(90deg,#10B981,#34D399)"></div>
+        <div class="kpi-ico" style="background:var(--green2);color:#065F46"><i class="ti ti-coin"></i></div>
+        <div class="kpi-lbl">Revenue</div>
+        <div class="kpi-val" id="kRev">—</div>
+        <div class="kpi-sub" id="kRevS">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-stripe" style="background:linear-gradient(90deg,#F59E0B,#FCD34D)"></div>
+        <div class="kpi-ico" style="background:var(--amber2);color:#92400E"><i class="ti ti-trending-up"></i></div>
+        <div class="kpi-lbl">ROAS</div>
+        <div class="kpi-val" id="kRoas">—</div>
+        <div class="kpi-sub" id="kRoasS">target ≥ 5.0x</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-stripe" style="background:linear-gradient(90deg,#3B82F6,#93C5FD)"></div>
+        <div class="kpi-ico" style="background:var(--blue2);color:#1E40AF"><i class="ti ti-cursor"></i></div>
+        <div class="kpi-lbl">CTR rata-rata</div>
+        <div class="kpi-val" id="kCtr">—</div>
+        <div class="kpi-sub" id="kCtrS">target ≥ 3%</div>
+      </div>
+    </div>
+
+    <!-- Chart + Health -->
+    <div class="g2">
+      <div class="card">
         <div class="card-hd">
-          <div class="card-ttl"><i class="ti ti-filter"></i>Conversion funnel</div>
-          <div style="font-size:10.5px;color:var(--txt3)" id="fDate">—</div>
+          <div class="card-ttl"><i class="ti ti-chart-line"></i>Trend Spend & Revenue</div>
+          <div class="chart-leg">
+            <div class="leg"><div class="leg-dot" style="background:var(--teal1)"></div>Spend</div>
+            <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Revenue</div>
+          </div>
         </div>
-        <div class="funnel-grid">
-          <div class="f-step"><div class="f-num" id="fImp">—</div><div class="f-lbl">Impressions</div><div class="f-bar"><div class="f-fill" id="fb1" style="width:100%"></div></div><div class="f-extra" id="fxImp"></div></div>
-          <div class="f-step"><div class="f-num" id="fClk">—</div><div class="f-lbl">Clicks</div><div class="f-bar"><div class="f-fill" id="fb2" style="width:0"></div></div><div class="f-extra" id="fxClk"></div></div>
-          <div class="f-step"><div class="f-num" id="fLpv">—</div><div class="f-lbl">Landing page</div><div class="f-bar"><div class="f-fill" id="fb3" style="width:0"></div></div><div class="f-extra" id="fxLpv"></div></div>
-          <div class="f-step"><div class="f-num" id="fAtc">—</div><div class="f-lbl">Add to cart</div><div class="f-bar"><div class="f-fill" id="fb4" style="width:0"></div></div><div class="f-extra" id="fxAtc"></div></div>
-          <div class="f-step"><div class="f-num" id="fCko">—</div><div class="f-lbl">Checkout</div><div class="f-bar"><div class="f-fill" id="fb5" style="width:0"></div></div><div class="f-extra" id="fxCko"></div></div>
-          <div class="f-step"><div class="f-num" id="fPur">—</div><div class="f-lbl">Purchase</div><div class="f-bar"><div class="f-fill" id="fb6" style="width:0"></div></div><div class="f-extra" id="fxPur"></div></div>
-          <div class="f-step"><div class="f-num" id="fLead">—</div><div class="f-lbl">Lead / Kontak</div><div class="f-bar"><div class="f-fill" id="fb7" style="width:0"></div></div><div class="f-extra cost" id="fxCPL"></div></div>
-          <div class="f-step"><div class="f-num" id="fMsg">—</div><div class="f-lbl">Pesan masuk</div><div class="f-bar"><div class="f-fill" id="fb8" style="width:0"></div></div><div class="f-extra cost" id="fxCPM"></div></div>
-        </div>
+        <div style="position:relative;width:100%;height:175px"><canvas id="trendCvs"></canvas></div>
       </div>
-
-      <!-- Campaign table + Recs -->
-      <div class="g2b">
-        <div class="card">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ti ti-table"></i>Campaign performance</div>
-            <button class="link-btn" onclick="goPage('campaigns',document.querySelectorAll('.nav-btn')[1])">Lihat semua</button>
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="card-hd"><div class="card-ttl"><i class="ti ti-heart-rate-monitor"></i>Health score</div></div>
+        <div class="health-body">
+          <div class="h-ring" id="hRing">
+            <div class="h-num" id="hNum">—</div>
+            <div class="h-unit">/100</div>
           </div>
-          <div class="tbl-wrap">
-            <table class="tbl"><thead><tr><th style="width:40%">Campaign</th><th>Spend</th><th>ROAS</th><th>CTR</th><th>Status</th></tr></thead>
-            <tbody id="campBody"></tbody></table>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-hd"><div class="card-ttl"><i class="ti ti-robot"></i>AI recommendation</div></div>
-          <div class="rec-list" id="recList"><div class="empty"><i class="ti ti-sparkles"></i>Sync data untuk rekomendasi AI</div></div>
+          <div class="h-status" id="hSt">—</div>
+          <div class="h-msg" id="hMsg">Sync data untuk melihat skor kesehatan</div>
         </div>
       </div>
     </div>
 
-    <!-- ═══ CAMPAIGNS ═══ -->
-    <div class="page" id="pg-campaigns">
-      <div class="ph">
-        <div class="ph-left"><h1>Campaigns</h1><div class="ph-meta"><span id="campCount">—</span> campaign ditemukan</div></div>
-        <div class="ph-right">
-          <div class="date-range">
-            <i class="ti ti-calendar-event" style="font-size:13px;color:var(--txt3)"></i>
-            <input type="date" id="dfrom2" onchange="onDateChange()">
-            <span class="date-sep">–</span>
-            <input type="date" id="dto2" onchange="onDateChange()">
-          </div>
-          <div class="preset-tabs">
-            <button class="ptab" onclick="preset(1,this)">Hari ini</button>
-            <button class="ptab" onclick="preset(7,this)">7H</button>
-            <button class="ptab on" onclick="preset(30,this)">30H</button>
-            <button class="ptab" onclick="preset(0,this)">Semua</button>
-          </div>
+    <!-- Funnel -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hd">
+        <div class="card-ttl"><i class="ti ti-filter"></i>Conversion funnel</div>
+        <span style="font-size:11px;color:var(--gray4)" id="fDate">Hari terakhir</span>
+      </div>
+      <div class="funnel-grid">
+        <div class="f-step"><div class="f-num" id="fImp">—</div><div class="f-lbl">Impressions</div><div class="f-bar"><div class="f-fill" id="fb1" style="width:100%"></div></div><div class="f-extra" id="fxImp"></div></div>
+        <div class="f-step"><div class="f-num" id="fClk">—</div><div class="f-lbl">Clicks</div><div class="f-bar"><div class="f-fill" id="fb2" style="width:0"></div></div><div class="f-extra" id="fxClk"></div></div>
+        <div class="f-step"><div class="f-num" id="fLpv">—</div><div class="f-lbl">Landing page</div><div class="f-bar"><div class="f-fill" id="fb3" style="width:0"></div></div><div class="f-extra" id="fxLpv"></div></div>
+        <div class="f-step"><div class="f-num" id="fAtc">—</div><div class="f-lbl">Add to cart</div><div class="f-bar"><div class="f-fill" id="fb4" style="width:0"></div></div><div class="f-extra" id="fxAtc"></div></div>
+        <div class="f-step"><div class="f-num" id="fCko">—</div><div class="f-lbl">Checkout</div><div class="f-bar"><div class="f-fill" id="fb5" style="width:0"></div></div><div class="f-extra" id="fxCko"></div></div>
+        <div class="f-step"><div class="f-num" id="fPur">—</div><div class="f-lbl">Purchase</div><div class="f-bar"><div class="f-fill" id="fb6" style="width:0"></div></div><div class="f-extra" id="fxPur"></div></div>
+        <div class="f-step"><div class="f-num" id="fLead">—</div><div class="f-lbl">Lead / Kontak</div><div class="f-bar"><div class="f-fill" id="fb7" style="width:0"></div></div><div class="f-extra cost" id="fxCPL"></div></div>
+        <div class="f-step"><div class="f-num" id="fMsg">—</div><div class="f-lbl">Pesan masuk</div><div class="f-bar"><div class="f-fill" id="fb8" style="width:0"></div></div><div class="f-extra cost" id="fxCPM"></div></div>
+      </div>
+    </div>
+
+    <!-- Campaign + Recs -->
+    <div class="g2b">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-ttl"><i class="ti ti-table"></i>Campaign performance</div>
+          <button class="link-btn" onclick="go('campaigns',document.querySelectorAll('.nav-btn')[1])">Lihat semua</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl"><thead><tr><th style="width:38%">Campaign</th><th>Spend</th><th>ROAS</th><th>CTR</th><th>Status</th></tr></thead>
+          <tbody id="campBody"></tbody></table>
         </div>
       </div>
       <div class="card">
-        <div class="tbl-wrap">
-          <table class="tbl" style="table-layout:fixed">
-            <thead><tr>
-              <th style="width:28%">Campaign</th><th style="width:12%">Objective</th>
-              <th style="width:11%">Spend</th><th style="width:9%">Impresi</th>
-              <th style="width:7%">ROAS</th><th style="width:7%">CTR</th>
-              <th style="width:9%">CPC</th><th style="width:8%">Lead</th>
-              <th style="width:9%">Pesan</th><th style="width:10%">Status</th>
-            </tr></thead>
-            <tbody id="campFull"></tbody>
-          </table>
+        <div class="card-hd"><div class="card-ttl"><i class="ti ti-robot"></i>AI recommendation</div></div>
+        <div class="rec-list" id="recList">
+          <div class="rec info"><i class="ti ti-info-circle"></i>Sync data untuk melihat rekomendasi AI.</div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- ═══ AI ANALYST ═══ -->
-    <div class="page" id="pg-ai">
-      <div class="ph">
-        <div class="ph-left"><h1>AI Analyst</h1><div class="ph-meta">Claude menganalisis data aktual Meta Ads Anda</div></div>
-      </div>
-      <div class="card ai-wrap">
-        <div class="card-hd"><div class="card-ttl"><i class="ti ti-message-circle"></i>Tanya analis AI</div></div>
-        <div class="ai-inp-row">
-          <input type="text" id="aiQ" placeholder="Contoh: Kenapa ROAS saya 0? Campaign mana yang harus dioptimasi?" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}">
-          <button class="ai-send" id="aiBtn" onclick="sendAI()"><i class="ti ti-send"></i></button>
+  <!-- ═══ CAMPAIGNS ═══ -->
+  <div class="page" id="pg-campaigns">
+    <div class="ph">
+      <div><div class="ph-title">Campaigns</div><div class="ph-sub"><span id="campCount">—</span></div></div>
+      <div class="ph-right">
+        <div class="date-pill">
+          <i class="ti ti-calendar-event" style="font-size:14px;color:var(--teal2)"></i>
+          <input type="date" id="dfrom2" onchange="onDateChange()">
+          <span style="color:var(--gray3)">–</span>
+          <input type="date" id="dto2" onchange="onDateChange()">
         </div>
-        <div class="ai-resp" id="aiResp">Tanyakan apapun tentang performa Meta Ads Anda. Claude akan menganalisis data aktual dari akun Anda.</div>
-        <div>
-          <div class="sec-lbl">Analisis cepat</div>
-          <div class="qgrid">
-            <button class="qbtn" onclick="quickQ('Analisis semua campaign saya. Berikan 3 rekomendasi optimasi paling prioritas dengan langkah konkret.')"><i class="ti ti-chart-bar"></i>Analisis semua campaign</button>
-            <button class="qbtn" onclick="quickQ('ROAS saya rendah. Apa penyebab utamanya dan apa langkah konkret untuk meningkatkannya?')"><i class="ti ti-trending-up"></i>Cara meningkatkan ROAS</button>
-            <button class="qbtn" onclick="quickQ('Evaluasi CTR dan performa creative. Campaign mana yang paling efektif dan kenapa?')"><i class="ti ti-cursor"></i>Evaluasi CTR & creative</button>
-            <button class="qbtn" onclick="quickQ('Apakah budget saya sudah efisien? Campaign mana yang layak di-scale dan mana yang harus di-pause?')"><i class="ti ti-cash"></i>Efisiensi budget & scale</button>
-          </div>
+        <div class="presets">
+          <button class="ptab" onclick="preset(1,this)">Hari ini</button>
+          <button class="ptab on" onclick="preset(30,this)">30H</button>
+          <button class="ptab" onclick="preset(7,this)">7H</button>
+          <button class="ptab" onclick="preset(0,this)">Semua</button>
         </div>
       </div>
     </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl" style="table-layout:fixed">
+          <thead><tr>
+            <th style="width:26%">Campaign</th><th style="width:11%">Objective</th>
+            <th style="width:11%">Spend</th><th style="width:8%">Impresi</th>
+            <th style="width:7%">ROAS</th><th style="width:7%">CTR</th>
+            <th style="width:9%">CPC</th><th style="width:7%">Lead</th>
+            <th style="width:7%">Pesan</th><th style="width:7%">Status</th>
+          </tr></thead>
+          <tbody id="campFull"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-    <!-- ═══ SETTINGS ═══ -->
-    <div class="page" id="pg-settings">
-      <div class="ph"><div class="ph-left"><h1>Settings</h1><div class="ph-meta">Konfigurasi koneksi Meta Ads API</div></div></div>
-      <div class="cfg-grid">
-        <div class="card">
-          <div class="card-hd"><div class="card-ttl"><i class="ti ti-api"></i>Meta Ads API</div></div>
-          <div class="field"><label>Access Token</label><input type="password" id="cfgT" placeholder="EAAxxxxxxxxxxxxxxx"></div>
-          <div class="field"><label>Ad Account ID</label><input type="text" id="cfgA" placeholder="act_0000000000"></div>
-          <div class="field"><label>API Version</label><input type="text" id="cfgV" value="v23.0"></div>
-          <button class="cfg-save" onclick="saveConfig()">Simpan & test koneksi</button>
-          <div class="cfg-msg" id="cfgMsg"></div>
-        </div>
-        <div class="card">
-          <div class="card-hd"><div class="card-ttl"><i class="ti ti-plug"></i>Status koneksi</div></div>
-          <div class="conn-row"><span class="conn-k">Status</span><span class="conn-v" id="cSt">—</span></div>
-          <div class="conn-row"><span class="conn-k">Nama akun</span><span class="conn-v" id="cAcc">—</span></div>
-          <div class="conn-row"><span class="conn-k">Mata uang</span><span class="conn-v" id="cCur">—</span></div>
-          <div class="conn-row"><span class="conn-k">Terakhir sync</span><span class="conn-v" id="cSync">—</span></div>
+  <!-- ═══ AI ANALYST ═══ -->
+  <div class="page" id="pg-ai">
+    <div class="ph">
+      <div><div class="ph-title">AI Analyst</div><div class="ph-sub">Claude menganalisis data aktual Meta Ads Anda secara real-time</div></div>
+    </div>
+    <div class="card ai-wrap">
+      <div class="card-hd"><div class="card-ttl"><i class="ti ti-message-circle"></i>Tanya analis AI</div></div>
+      <div class="ai-inp">
+        <input type="text" id="aiQ" placeholder="Contoh: Kenapa ROAS saya rendah? Campaign mana yang harus dioptimasi?" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}">
+        <button class="ai-send" id="aiBtn" onclick="sendAI()"><i class="ti ti-send"></i></button>
+      </div>
+      <div class="ai-resp" id="aiResp">Tanyakan apapun tentang performa Meta Ads Anda. Claude akan menganalisis data aktual dari akun Anda.</div>
+      <div>
+        <div class="sec-lbl">Analisis cepat</div>
+        <div class="qgrid">
+          <button class="qbtn" onclick="quickQ('Analisis semua campaign saya dan berikan 3 rekomendasi optimasi paling prioritas dengan langkah konkret.')"><i class="ti ti-chart-bar"></i>Analisis semua campaign</button>
+          <button class="qbtn" onclick="quickQ('ROAS saya rendah. Apa penyebab utamanya dan langkah konkret untuk meningkatkannya?')"><i class="ti ti-trending-up"></i>Cara meningkatkan ROAS</button>
+          <button class="qbtn" onclick="quickQ('Evaluasi CTR dan performa creative. Campaign mana yang paling efektif dan kenapa?')"><i class="ti ti-cursor"></i>Evaluasi CTR & creative</button>
+          <button class="qbtn" onclick="quickQ('Apakah alokasi budget sudah efisien? Campaign mana yang layak di-scale dan mana yang harus di-pause?')"><i class="ti ti-cash"></i>Efisiensi budget & scale</button>
         </div>
       </div>
     </div>
-  </div><!-- /main -->
-</div><!-- /app -->
+  </div>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <div class="page" id="pg-settings">
+    <div class="ph"><div><div class="ph-title">Settings</div><div class="ph-sub">Konfigurasi koneksi Meta Ads API</div></div></div>
+    <div class="cfg-grid">
+      <div class="card">
+        <div class="card-hd"><div class="card-ttl"><i class="ti ti-api"></i>Meta Ads API</div></div>
+        <div class="field"><label>Access Token</label><input type="password" id="cfgT" placeholder="EAAxxxxxxxxxxxxxxx"></div>
+        <div class="field"><label>Ad Account ID</label><input type="text" id="cfgA" placeholder="act_0000000000"></div>
+        <div class="field"><label>API Version</label><input type="text" id="cfgV" value="v23.0"></div>
+        <button class="cfg-save" onclick="saveConfig()">Simpan & test koneksi</button>
+        <div class="cfg-msg" id="cfgMsg"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-ttl"><i class="ti ti-plug"></i>Status koneksi</div></div>
+        <div class="conn-row"><span class="conn-k">Status</span><span class="conn-v" id="cSt">—</span></div>
+        <div class="conn-row"><span class="conn-k">Nama akun</span><span class="conn-v" id="cAcc">—</span></div>
+        <div class="conn-row"><span class="conn-k">Mata uang</span><span class="conn-v" id="cCur">—</span></div>
+        <div class="conn-row"><span class="conn-k">Terakhir sync</span><span class="conn-v" id="cSync">—</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
 
 <script>
-// ────────────────────────────────
-// STATE
-// ────────────────────────────────
-var G={
-  token:'',acc:'',ver:'v23.0',
-  raw:[],cmpList:[],
-  from:'',to:'',preset:30,
-  lastSync:null,snap:{},
-  chart:null
-};
-
-// ────────────────────────────────
-// UTILS
-// ────────────────────────────────
+var G={token:'',acc:'',ver:'v23.0',raw:[],cmpList:[],from:'',to:'',preset:30,lastSync:null,snap:{},chart:null};
 var today=()=>new Date().toISOString().slice(0,10);
 var dago=n=>{var d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);};
 var fRp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 var fN=n=>Math.round(n).toLocaleString('id-ID');
 var fDate=s=>{if(!s)return'—';try{return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}catch(e){return s;}};
 var avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-function getAct(arr,type){
-  if(!Array.isArray(arr))return 0;
-  var x=arr.find(a=>a.action_type===type);
-  return x?parseFloat(x.value||0):0;
-}
-// Semua action type yang mungkin untuk lead/kontak
-function getLeads(actions){
-  var types=['lead','complete_registration','contact',
-    'offsite_conversion.fb_pixel_contact',
-    'onsite_conversion.lead_grouped',
-    'schedule','find_location'];
-  var total=0;
-  types.forEach(t=>total+=getAct(actions,t));
-  return total;
-}
-function getMsgs(actions){
-  var types=[
-    'onsite_conversion.messaging_conversation_started_7d',
-    'onsite_conversion.messaging_first_reply',
-    'onsite_conversion.post_save',
-    'onsite_conversion.send_message'];
-  var total=0;
-  types.forEach(t=>total+=getAct(actions,t));
-  return total;
-}
+function set(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showErr(m){var b=document.getElementById('errBar');document.getElementById('errTxt').textContent=m;b.style.display='flex';}
+function hideErr(){document.getElementById('errBar').style.display='none';}
 
-// ────────────────────────────────
-// NAVIGATION
-// ────────────────────────────────
-function goPage(p,el){
+function go(p,el){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
   document.getElementById('pg-'+p).classList.add('on');
   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('on'));
   if(el)el.classList.add('on');
-  closeSidebar();
+  closeSb();
 }
-function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('backdrop').classList.add('show');}
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('backdrop').classList.remove('show');}
+function openSb(){document.getElementById('sidebar').classList.add('open');document.getElementById('backdrop').classList.add('show');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('backdrop').classList.remove('show');}
 
-// ────────────────────────────────
-// DATE CONTROLS
-// ────────────────────────────────
-function syncDateInputs(f,t){
+function syncDates(f,t){
   ['dfrom','dfrom2'].forEach(id=>{var el=document.getElementById(id);if(el)el.value=f;});
   ['dto','dto2'].forEach(id=>{var el=document.getElementById(id);if(el)el.value=t;});
 }
@@ -513,196 +492,114 @@ function preset(n,btn){
   G.preset=n;
   document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));
   document.querySelectorAll('.ptab').forEach(x=>{
-    var label=x.textContent.trim();
-    var match=(n===1&&label==='Hari ini')||(n===7&&label==='7H')||(n===30&&label==='30H')||(n===0&&label==='Semua');
-    if(match)x.classList.add('on');
+    var lbl=x.textContent.trim();
+    if((n===1&&lbl==='Hari ini')||(n===7&&lbl==='7H')||(n===30&&lbl==='30H')||(n===0&&lbl==='Semua'))x.classList.add('on');
   });
   var t=today(),f;
-  if(n===1){f=today();}
-  else if(n===0){f=G.raw.length?G.raw.reduce((m,x)=>x.date_start<m?x.date_start:m,today()):dago(89);}
-  else{f=dago(n-1);}
-  G.from=f;G.to=t;
-  syncDateInputs(f,t);
+  if(n===1)f=today();
+  else if(n===0)f=G.raw.length?G.raw.reduce((m,x)=>x.date_start<m?x.date_start:m,today()):dago(89);
+  else f=dago(n-1);
+  G.from=f;G.to=t;syncDates(f,t);
   if(G.raw.length)rerender();
 }
 function onDateChange(){
   var f=document.getElementById('dfrom')?.value||document.getElementById('dfrom2')?.value;
   var t=document.getElementById('dto')?.value||document.getElementById('dto2')?.value;
-  if(f&&t&&f<=t){
-    G.from=f;G.to=t;G.preset=-1;
-    document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));
-    syncDateInputs(f,t);
-    if(G.raw.length)rerender();
-  }
+  if(f&&t&&f<=t){G.from=f;G.to=t;G.preset=-1;document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));syncDates(f,t);if(G.raw.length)rerender();}
 }
-function initDates(){
-  G.from=dago(29);G.to=today();G.preset=30;
-  syncDateInputs(G.from,G.to);
-}
+function initDates(){G.from=dago(29);G.to=today();G.preset=30;syncDates(G.from,G.to);}
 
-// ────────────────────────────────
-// CONFIG
-// ────────────────────────────────
 function loadCfg(){
   try{
-    var c=JSON.parse(localStorage.getItem('mia4')||'{}');
+    var c=JSON.parse(localStorage.getItem('mia5')||'{}');
     G.token=c.t||'';G.acc=c.a||'';G.ver=c.v||'v23.0';
     if(G.token)document.getElementById('cfgT').value=G.token;
     if(G.acc)document.getElementById('cfgA').value=G.acc;
     document.getElementById('cfgV').value=G.ver;
-    if(G.acc){set('cAcc',G.acc);set('cSt',G.token?'Terkonfigurasi':'Belum dikonfigurasi');}
+    if(G.acc){set('cAcc',G.acc);set('cSt',G.token?'Terkonfigurasi':'Belum');}
   }catch(e){}
 }
 function saveConfig(){
-  var t=document.getElementById('cfgT').value.trim(),
-      a=document.getElementById('cfgA').value.trim(),
-      v=document.getElementById('cfgV').value.trim()||'v23.0';
+  var t=document.getElementById('cfgT').value.trim(),a=document.getElementById('cfgA').value.trim(),v=document.getElementById('cfgV').value.trim()||'v23.0';
   if(!t||!a){cfgMsg('Token dan Account ID wajib diisi','var(--red)');return;}
   G.token=t;G.acc=a;G.ver=v;
-  try{localStorage.setItem('mia4',JSON.stringify({t,a,v}));}catch(e){}
-  cfgMsg('Menyimpan & menguji koneksi…','var(--blue)');
-  testConn();
+  try{localStorage.setItem('mia5',JSON.stringify({t,a,v}));}catch(e){}
+  cfgMsg('Menyimpan & menguji koneksi…','var(--teal1)');testConn();
 }
 async function testConn(){
   try{
-    var r=await fetch('https://graph.facebook.com/'+G.ver+'/'+G.acc+'?fields=name,currency,account_status&access_token='+G.token);
+    var r=await fetch('https://graph.facebook.com/'+G.ver+'/'+G.acc+'?fields=name,currency&access_token='+G.token);
     var d=await r.json();
-    if(d.error){cfgMsg('Error: '+d.error.message,'var(--red)');set('cSt','Gagal');}
+    if(d.error){cfgMsg('Error: '+d.error.message,'var(--red)');}
     else{cfgMsg('Berhasil terhubung ke '+d.name,'var(--green)');set('cAcc',d.name);set('cCur',d.currency);set('cSt','Terhubung');}
-  }catch(e){cfgMsg('Koneksi gagal: '+e.message,'var(--red)');}
+  }catch(e){cfgMsg('Gagal: '+e.message,'var(--red)');}
 }
 function cfgMsg(m,c){var el=document.getElementById('cfgMsg');el.textContent=m;el.style.color=c;}
 
-// ────────────────────────────────
-// SYNC
-// ────────────────────────────────
 async function doSync(){
   if(!G.token||!G.acc){showErr('Buka Settings untuk mengisi Access Token dan Account ID.');return;}
   var btn=document.getElementById('syncBtn'),ico=document.getElementById('syncIco');
   btn.disabled=true;ico.classList.add('spinning');hideErr();
   try{
-    await pullInsights();
-    await pullCampaigns();
-    // After pull, set "Semua" range if this is first sync
-    if(G.preset===0){
-      var minDate=G.raw.reduce((m,x)=>x.date_start<m?x.date_start:m,today());
-      G.from=minDate;
-    }
+    await pullInsights();await pullCampaigns();
+    if(G.preset===0){var minD=G.raw.reduce((m,x)=>x.date_start<m?x.date_start:m,today());G.from=minD;syncDates(G.from,G.to);}
     rerender();
     G.lastSync=new Date();
-    document.getElementById('syncLbl').textContent='Sync '+G.lastSync.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-    document.getElementById('liveDot').className='dot live';
+    set('syncLbl','Sync '+G.lastSync.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
+    document.getElementById('liveDot').className='sdot live';
     set('cSync',G.lastSync.toLocaleString('id-ID'));
   }catch(e){showErr('Gagal sync: '+e.message);}
   btn.disabled=false;ico.classList.remove('spinning');
 }
 
+function getAct(arr,type){if(!Array.isArray(arr))return 0;var x=arr.find(a=>a.action_type===type);return x?parseFloat(x.value||0):0;}
+function getLeads(a){return['lead','complete_registration','contact','offsite_conversion.fb_pixel_contact','onsite_conversion.lead_grouped','schedule','find_location'].reduce((s,t)=>s+getAct(a,t),0);}
+function getMsgs(a){return['onsite_conversion.messaging_conversation_started_7d','onsite_conversion.messaging_first_reply','onsite_conversion.post_save','onsite_conversion.send_message'].reduce((s,t)=>s+getAct(a,t),0);}
+
 async function pullInsights(){
-  var since=dago(89),until=today();
-  var tr=encodeURIComponent(JSON.stringify({since,until}));
-  // Include all lead/contact action types explicitly
-  var fields=[
-    'campaign_id','campaign_name','spend','impressions','reach','clicks',
-    'ctr','cpc','cpm','frequency','purchase_roas','date_start','date_stop',
-    'actions','action_values'
-  ].join(',');
+  var fields=['campaign_id','campaign_name','spend','impressions','reach','clicks','ctr','cpc','cpm','frequency','purchase_roas','date_start','date_stop','actions','action_values'].join(',');
+  var tr=encodeURIComponent(JSON.stringify({since:dago(89),until:today()}));
   var url='https://graph.facebook.com/'+G.ver+'/'+G.acc+'/insights?level=campaign&time_increment=1&time_range='+tr+'&limit=500&fields='+fields+'&access_token='+G.token;
   var res=[],nx=url;
-  while(nx){
-    var r=await fetch(nx);var d=await r.json();
-    if(d.error)throw new Error(d.error.message);
-    if(d.data)res=res.concat(d.data);
-    nx=d.paging?.next||null;
-  }
+  while(nx){var r=await fetch(nx);var d=await r.json();if(d.error)throw new Error(d.error.message);if(d.data)res=res.concat(d.data);nx=d.paging?.next||null;}
   G.raw=res;
 }
 async function pullCampaigns(){
   var url='https://graph.facebook.com/'+G.ver+'/'+G.acc+'/campaigns?fields=id,name,status,objective&access_token='+G.token;
   var res=[],nx=url;
-  while(nx){
-    var r=await fetch(nx);var d=await r.json();
-    if(d.error)throw new Error(d.error.message);
-    if(d.data)res=res.concat(d.data);
-    nx=d.paging?.next||null;
-  }
+  while(nx){var r=await fetch(nx);var d=await r.json();if(d.error)throw new Error(d.error.message);if(d.data)res=res.concat(d.data);nx=d.paging?.next||null;}
   G.cmpList=res;
 }
 
-// ────────────────────────────────
-// DATA PROCESSING
-// ────────────────────────────────
-function filterData(){
-  if(!G.from||!G.to)return G.raw;
-  return G.raw.filter(x=>x.date_start>=G.from&&x.date_start<=G.to);
-}
+function filterData(){if(!G.from||!G.to)return G.raw;return G.raw.filter(x=>x.date_start>=G.from&&x.date_start<=G.to);}
+function periodLbl(){if(G.preset===1)return'Hari ini';if(G.preset===7)return'7 hari terakhir';if(G.preset===30)return'30 hari terakhir';if(G.preset===0)return'Semua data';return'Rentang kustom';}
 
 function rerender(){
   var data=filterData();
-  // For funnel, use the most recent date in filtered data
   var latest=data.reduce((m,x)=>x.date_start>m?x.date_start:m,'');
-  var todayRows=data.filter(x=>x.date_start===latest);
-
-  var kpi=calcKPI(data);
-  var trend=calcTrend(data);
-  var health=calcHealth(todayRows);
-  var funnel=calcFunnel(todayRows);
-  var recs=calcRecs(kpi,health,funnel);
-  var camps=calcCamps(todayRows);
-
+  var lrows=data.filter(x=>x.date_start===latest);
+  var kpi=calcKPI(data),trend=calcTrend(data),health=calcHealth(lrows),funnel=calcFunnel(lrows),recs=calcRecs(kpi,health,funnel),camps=calcCamps(lrows);
   G.snap={kpi,health,funnel,recs,camps,period:periodLbl(),dateRange:G.from+' s/d '+G.to};
-
-  renderKPI(kpi);
-  renderHealth(health);
-  renderFunnel(funnel,latest);
-  renderCamps(camps);
-  renderCampsFull(camps);
-  renderRecs(recs);
-  drawTrend(trend);
-
-  var dlbl=G.from===G.to?fDate(G.from):''+fDate(G.from)+' – '+fDate(G.to);
-  set('dateLabel',dlbl);
-  set('campCount',camps.length+' campaign');
-}
-
-function periodLbl(){
-  if(G.preset===1)return'Hari ini';
-  if(G.preset===7)return'7 hari terakhir';
-  if(G.preset===30)return'30 hari terakhir';
-  if(G.preset===0)return'Semua data';
-  return'Rentang kustom';
+  renderKPI(kpi);renderHealth(health);renderFunnel(funnel,latest);
+  renderCamps(camps);renderCampsFull(camps);renderRecs(recs);drawTrend(trend);
+  var dlbl=G.from===G.to?fDate(G.from):fDate(G.from)+' – '+fDate(G.to);
+  set('dateLabel',dlbl+' · '+periodLbl());
+  set('campCount',camps.length+' campaign ditemukan');
 }
 
 function calcKPI(data){
   var spend=0,rev=0,roas=[],ctr=[];
-  data.forEach(x=>{
-    spend+=parseFloat(x.spend||0);
-    rev+=getAct(x.action_values,'purchase');
-    if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));
-    if(x.ctr)ctr.push(parseFloat(x.ctr||0));
-  });
+  data.forEach(x=>{spend+=parseFloat(x.spend||0);rev+=getAct(x.action_values,'purchase');if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));if(x.ctr)ctr.push(parseFloat(x.ctr||0));});
   return{spend,rev,roas:avg(roas),ctr:avg(ctr)};
 }
-
 function calcTrend(data){
   var by={};
-  data.forEach(x=>{
-    if(!by[x.date_start])by[x.date_start]={s:0,r:0};
-    by[x.date_start].s+=parseFloat(x.spend||0);
-    by[x.date_start].r+=getAct(x.action_values,'purchase');
-  });
+  data.forEach(x=>{if(!by[x.date_start])by[x.date_start]={s:0,r:0};by[x.date_start].s+=parseFloat(x.spend||0);by[x.date_start].r+=getAct(x.action_values,'purchase');});
   return Object.entries(by).sort((a,b)=>a[0]>b[0]?1:-1);
 }
-
 function calcHealth(rows){
   var cpc=[],cpm=[],freq=[],roas=[],ctr=[],pur=0;
-  rows.forEach(x=>{
-    if(x.cpc)cpc.push(parseFloat(x.cpc));
-    if(x.cpm)cpm.push(parseFloat(x.cpm));
-    if(x.frequency)freq.push(parseFloat(x.frequency));
-    if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));
-    if(x.ctr)ctr.push(parseFloat(x.ctr||0));
-    pur+=getAct(x.actions,'purchase');
-  });
+  rows.forEach(x=>{if(x.cpc)cpc.push(parseFloat(x.cpc));if(x.cpm)cpm.push(parseFloat(x.cpm));if(x.frequency)freq.push(parseFloat(x.frequency));if(x.purchase_roas?.length)roas.push(parseFloat(x.purchase_roas[0].value||0));if(x.ctr)ctr.push(parseFloat(x.ctr||0));pur+=getAct(x.actions,'purchase');});
   var r=avg(roas),ct=avg(ctr),ac=avg(cpc),ap=avg(cpm),af=avg(freq);
   var sc=0;
   if(r>=5)sc+=30;else if(r>=3)sc+=20;else if(r>=1)sc+=10;
@@ -718,206 +615,107 @@ function calcHealth(rows){
   else{st='Critical';mg='Perlu evaluasi segera.';}
   return{score:sc,status:st,message:mg,cpc:ac,cpm:ap,freq:af,pur,roas:r,ctr:ct};
 }
-
 function calcFunnel(rows){
   var imp=0,clk=0,lpv=0,atc=0,cko=0,pur=0,lead=0,msg=0,spend=0;
-  rows.forEach(x=>{
-    imp+=parseInt(x.impressions||0);
-    clk+=parseInt(x.clicks||0);
-    lpv+=getAct(x.actions,'landing_page_view');
-    atc+=getAct(x.actions,'add_to_cart');
-    cko+=getAct(x.actions,'initiate_checkout');
-    pur+=getAct(x.actions,'purchase');
-    lead+=getLeads(x.actions);
-    msg+=getMsgs(x.actions);
-    spend+=parseFloat(x.spend||0);
-  });
-  return{imp,clk,lpv,atc,cko,pur,lead,msg,spend,
-    cpl:lead>0?spend/lead:0,
-    cpm2:msg>0?spend/msg:0};
+  rows.forEach(x=>{imp+=parseInt(x.impressions||0);clk+=parseInt(x.clicks||0);lpv+=getAct(x.actions,'landing_page_view');atc+=getAct(x.actions,'add_to_cart');cko+=getAct(x.actions,'initiate_checkout');pur+=getAct(x.actions,'purchase');lead+=getLeads(x.actions);msg+=getMsgs(x.actions);spend+=parseFloat(x.spend||0);});
+  return{imp,clk,lpv,atc,cko,pur,lead,msg,spend,cpl:lead>0?spend/lead:0,cpm2:msg>0?spend/msg:0};
 }
-
 function calcRecs(kpi,h,f){
   var r=[];
   if(kpi.ctr>=3)r.push({t:'success',m:'CTR di atas rata-rata. Creative bekerja dengan baik.'});
-  if(kpi.roas<5)r.push({t:'danger',m:'ROAS masih rendah (target 5x spend). Evaluasi audience dan offer Anda.'});
+  if(kpi.roas<5)r.push({t:'danger',m:'ROAS masih rendah (target 5x). Evaluasi audience dan offer Anda.'});
   if(h.pur<=0&&f.lead<=0&&f.msg<=0)r.push({t:'danger',m:'Belum ada konversi hari ini. Periksa funnel Anda.'});
-  if(h.freq>3)r.push({t:'warning',m:'Frequency tinggi ('+h.freq.toFixed(1)+'x). Audience mulai jenuh, perbarui creative.'});
+  if(h.freq>3)r.push({t:'warning',m:'Frequency tinggi ('+h.freq.toFixed(1)+'x). Audience mulai jenuh.'});
   if(h.cpc>2000)r.push({t:'warning',m:'CPC mahal ('+fRp(h.cpc)+'). Perbaiki CTR untuk turunkan biaya.'});
-  if(f.clk>0&&f.lpv>0&&(f.lpv/f.clk)*100<70)r.push({t:'warning',m:'Landing page view rendah. Cek kecepatan & relevansi halaman.'});
+  if(f.clk>0&&f.lpv>0&&(f.lpv/f.clk)*100<70)r.push({t:'warning',m:'Landing page view rendah. Cek kecepatan halaman.'});
   if(f.lpv>0&&f.atc>0&&(f.atc/f.lpv)*100<5)r.push({t:'warning',m:'Add to cart rendah. Evaluasi halaman produk.'});
-  if(kpi.roas>=5&&h.pur>=3)r.push({t:'success',m:'ROAS sudah ≥5x! Campaign layak untuk scale budget.'});
+  if(kpi.roas>=5&&h.pur>=3)r.push({t:'success',m:'ROAS ≥5x! Campaign layak untuk scale budget.'});
   if(!r.length)r.push({t:'info',m:'Campaign berjalan normal, tidak ada isu kritis.'});
   return r;
 }
-
 function calcCamps(rows){
-  return rows.map(x=>({
-    name:x.campaign_name,
-    spend:parseFloat(x.spend||0),
-    roas:x.purchase_roas?.length?parseFloat(x.purchase_roas[0].value||0):0,
-    ctr:parseFloat(x.ctr||0),
-    imp:parseInt(x.impressions||0),
-    cpc:parseFloat(x.cpc||0),
-    lead:getLeads(x.actions),
-    msg:getMsgs(x.actions),
-    obj:(G.cmpList.find(c=>c.id===x.campaign_id)||{}).objective||'—'
-  })).sort((a,b)=>b.spend-a.spend);
+  return rows.map(x=>({name:x.campaign_name,spend:parseFloat(x.spend||0),roas:x.purchase_roas?.length?parseFloat(x.purchase_roas[0].value||0):0,ctr:parseFloat(x.ctr||0),imp:parseInt(x.impressions||0),cpc:parseFloat(x.cpc||0),lead:getLeads(x.actions),msg:getMsgs(x.actions),obj:(G.cmpList.find(c=>c.id===x.campaign_id)||{}).objective||'—'})).sort((a,b)=>b.spend-a.spend);
 }
 
-// ────────────────────────────────
-// RENDER
-// ────────────────────────────────
 function renderKPI(k){
-  set('kSpend',fRp(k.spend));
-  set('kSpendS',periodLbl());
-  set('kRev',fRp(k.rev));
-  set('kRevS',periodLbl());
+  set('kSpend',fRp(k.spend));set('kSpendS',periodLbl());
+  set('kRev',fRp(k.rev));set('kRevS',periodLbl());
   set('kRoas',k.roas.toFixed(2));
-  var rEl=document.getElementById('kRoasS');rEl.textContent=k.roas>=5?'Di atas target':'Di bawah target';rEl.className='kpi-sub '+(k.roas>=5?'good':'bad');
+  var rEl=document.getElementById('kRoasS');rEl.textContent=k.roas>=5?'Di atas target ✓':'Di bawah target';rEl.className='kpi-sub '+(k.roas>=5?'good':'bad');
   set('kCtr',k.ctr.toFixed(2)+'%');
-  var cEl=document.getElementById('kCtrS');cEl.textContent=k.ctr>=3?'Di atas target':'Di bawah target';cEl.className='kpi-sub '+(k.ctr>=3?'good':'bad');
+  var cEl=document.getElementById('kCtrS');cEl.textContent=k.ctr>=3?'Di atas target ✓':'Di bawah target';cEl.className='kpi-sub '+(k.ctr>=3?'good':'bad');
 }
-
 function renderHealth(h){
-  var col=h.score>=90?'var(--green)':h.score>=75?'var(--blue)':h.score>=60?'var(--amber)':'var(--red)';
-  var bg=h.score>=90?'var(--green-bg)':h.score>=75?'var(--blue-bg)':h.score>=60?'var(--amber-bg)':'var(--red-bg)';
+  var col=h.score>=90?'#065F46':h.score>=75?'#1E40AF':h.score>=60?'#92400E':'#991B1B';
+  var bg=h.score>=90?'#D1FAE5':h.score>=75?'#DBEAFE':h.score>=60?'#FEF3C7':'#FEE2E2';
   var ring=document.getElementById('hRing');ring.style.borderColor=col;ring.style.background=bg;ring.style.color=col;
-  set('hScore',h.score);
-  var stEl=document.getElementById('hStatus');stEl.textContent=h.status;stEl.style.color=col;
+  set('hNum',h.score);
+  var stEl=document.getElementById('hSt');stEl.textContent=h.status;stEl.style.color=col;
   set('hMsg',h.message);
 }
-
 function renderFunnel(f,latest){
   set('fImp',fN(f.imp));set('fClk',fN(f.clk));set('fLpv',fN(f.lpv));
   set('fAtc',fN(f.atc));set('fCko',fN(f.cko));set('fPur',fN(f.pur));
   set('fLead',fN(f.lead));set('fMsg',fN(f.msg));
-  set('fDate','Data hari terakhir: '+fDate(latest));
-
-  // Extra info
+  set('fDate','Hari terakhir: '+fDate(latest));
   set('fxImp','');
   set('fxClk',f.imp>0?'CTR '+(f.clk/f.imp*100).toFixed(1)+'%':'');
   set('fxLpv',f.clk>0?'LPV Rate '+(f.lpv/f.clk*100).toFixed(0)+'%':'');
   set('fxAtc',f.lpv>0?'ATC Rate '+(f.atc/f.lpv*100).toFixed(1)+'%':'');
   set('fxCko',f.atc>0?'CKO Rate '+(f.cko/f.atc*100).toFixed(0)+'%':'');
   set('fxPur',f.cko>0?'CR '+(f.pur/f.cko*100).toFixed(0)+'%':'');
-  // Cost per lead/contact
   var cplEl=document.getElementById('fxCPL');
-  cplEl.textContent=f.cpl>0?'CPL: '+fRp(f.cpl):(f.lead<=0?'Belum ada lead':'CPL: —');
+  cplEl.textContent=f.cpl>0?'CPL: '+fRp(f.cpl):f.lead<=0?'Belum ada lead':'—';
   cplEl.className='f-extra'+(f.cpl>0?' cost':'');
   var cpmEl=document.getElementById('fxCPM');
-  cpmEl.textContent=f.cpm2>0?'Biaya/pesan: '+fRp(f.cpm2):(f.msg<=0?'Belum ada':'—');
+  cpmEl.textContent=f.cpm2>0?'Biaya/pesan: '+fRp(f.cpm2):f.msg<=0?'Belum ada':'—';
   cpmEl.className='f-extra'+(f.cpm2>0?' cost':'');
-
   var base=f.imp||1;
-  var bars=[
-    {id:'fb2',v:f.clk},{id:'fb3',v:f.lpv},{id:'fb4',v:f.atc},
-    {id:'fb5',v:f.cko},{id:'fb6',v:f.pur},{id:'fb7',v:f.lead},{id:'fb8',v:f.msg}
-  ];
-  bars.forEach(({id,v})=>{var el=document.getElementById(id);if(el)el.style.width=Math.min(100,Math.round((v/base)*100))+'%';});
+  [{id:'fb2',v:f.clk},{id:'fb3',v:f.lpv},{id:'fb4',v:f.atc},{id:'fb5',v:f.cko},{id:'fb6',v:f.pur},{id:'fb7',v:f.lead},{id:'fb8',v:f.msg}].forEach(({id,v})=>{var el=document.getElementById(id);if(el)el.style.width=Math.min(100,Math.round((v/base)*100))+'%';});
 }
-
 function renderCamps(rows){
   var h='';
-  rows.slice(0,5).forEach(c=>{
-    var cls=c.roas<2?'critical':c.roas<5?'optimize':'healthy';
-    var lbl=c.roas<2?'Critical':c.roas<5?'Optimize':'Healthy';
-    h+=`<tr><td style="max-width:0" title="${esc(c.name)}">${esc(c.name)}</td><td>${fRp(c.spend)}</td><td>${c.roas.toFixed(2)}</td><td>${c.ctr.toFixed(2)}%</td><td><span class="badge ${cls}">${lbl}</span></td></tr>`;
-  });
-  document.getElementById('campBody').innerHTML=h||'<tr><td colspan="5"><div class="empty"><i class="ti ti-database-off"></i>Belum ada data</div></td></tr>';
+  rows.slice(0,5).forEach(c=>{var cls=c.roas<2?'critical':c.roas<5?'optimize':'healthy';var lbl=c.roas<2?'Critical':c.roas<5?'Optimize':'Healthy';h+=`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${fRp(c.spend)}</td><td>${c.roas.toFixed(2)}</td><td>${c.ctr.toFixed(2)}%</td><td><span class="badge ${cls}">${lbl}</span></td></tr>`;});
+  document.getElementById('campBody').innerHTML=h||'<tr><td colspan="5"><div class="empty-td"><i class="ti ti-database-off"></i>Belum ada data</div></td></tr>';
 }
-
 function renderCampsFull(rows){
   var h='';
-  rows.forEach(c=>{
-    var cls=c.roas<2?'critical':c.roas<5?'optimize':'healthy';
-    var lbl=c.roas<2?'Critical':c.roas<5?'Optimize':'Healthy';
-    h+=`<tr><td style="max-width:0" title="${esc(c.name)}">${esc(c.name)}</td><td style="font-size:10.5px">${esc(c.obj)}</td><td>${fRp(c.spend)}</td><td>${fN(c.imp)}</td><td>${c.roas.toFixed(2)}</td><td>${c.ctr.toFixed(2)}%</td><td>${fRp(c.cpc)}</td><td>${fN(c.lead)}</td><td>${fN(c.msg)}</td><td><span class="badge ${cls}">${lbl}</span></td></tr>`;
-  });
-  document.getElementById('campFull').innerHTML=h||'<tr><td colspan="10"><div class="empty"><i class="ti ti-database-off"></i>Belum ada data</div></td></tr>';
+  rows.forEach(c=>{var cls=c.roas<2?'critical':c.roas<5?'optimize':'healthy';var lbl=c.roas<2?'Critical':c.roas<5?'Optimize':'Healthy';h+=`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td style="font-size:10.5px">${esc(c.obj)}</td><td>${fRp(c.spend)}</td><td>${fN(c.imp)}</td><td>${c.roas.toFixed(2)}</td><td>${c.ctr.toFixed(2)}%</td><td>${fRp(c.cpc)}</td><td>${fN(c.lead)}</td><td>${fN(c.msg)}</td><td><span class="badge ${cls}">${lbl}</span></td></tr>`;});
+  document.getElementById('campFull').innerHTML=h||'<tr><td colspan="10"><div class="empty-td"><i class="ti ti-database-off"></i>Belum ada data — klik Sync Meta</div></td></tr>';
 }
-
 function renderRecs(recs){
   var icons={success:'ti-check',danger:'ti-alert-circle',warning:'ti-alert-triangle',info:'ti-info-circle'};
   document.getElementById('recList').innerHTML=recs.map(r=>`<div class="rec ${r.t}"><i class="ti ${icons[r.t]}"></i>${r.m}</div>`).join('');
 }
-
 function drawTrend(trend){
-  var labels=trend.map(([d])=>d.slice(5));
-  var spends=trend.map(([,v])=>v.s);
-  var revs=trend.map(([,v])=>v.r);
+  var labels=trend.map(([d])=>d.slice(5)),spends=trend.map(([,v])=>v.s),revs=trend.map(([,v])=>v.r);
   var ctx=document.getElementById('trendCvs').getContext('2d');
   if(G.chart)G.chart.destroy();
-  G.chart=new Chart(ctx,{
-    type:'line',
-    data:{labels,datasets:[
-      {label:'Spend',data:spends,borderColor:'#1565C0',backgroundColor:'rgba(21,101,192,0.06)',tension:.4,pointRadius:0,pointHoverRadius:4,borderWidth:2,fill:true},
-      {label:'Revenue',data:revs,borderColor:'#2E7D32',backgroundColor:'rgba(46,125,50,0.05)',tension:.4,pointRadius:0,pointHoverRadius:4,borderWidth:1.5,fill:true,borderDash:[5,4]}
-    ]},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{backgroundColor:'#fff',titleColor:'#1A1A18',bodyColor:'#5C5B57',borderColor:'#E5E4DF',borderWidth:1,padding:10,callbacks:{label:ctx=>ctx.dataset.label+': '+fRp(ctx.parsed.y)}}
-      },
-      scales:{
-        x:{ticks:{font:{size:9},color:'#9B9A95',maxTicksLimit:12},grid:{display:false},border:{display:false}},
-        y:{ticks:{font:{size:9},color:'#9B9A95',callback:v=>v>=1000000?(v/1000000).toFixed(1)+'jt':v>=1000?Math.round(v/1000)+'rb':v},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}}
-      }
-    }
-  });
+  G.chart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'Spend',data:spends,borderColor:'#0D7A6E',backgroundColor:'rgba(13,122,110,0.08)',tension:.4,pointRadius:0,pointHoverRadius:4,borderWidth:2.5,fill:true},
+    {label:'Revenue',data:revs,borderColor:'#10B981',backgroundColor:'rgba(16,185,129,0.06)',tension:.4,pointRadius:0,pointHoverRadius:4,borderWidth:2,fill:true,borderDash:[5,4]}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',titleColor:'#111827',bodyColor:'#6B7280',borderColor:'#E5E7EB',borderWidth:1,padding:10,cornerRadius:10,callbacks:{label:ctx=>ctx.dataset.label+': '+fRp(ctx.parsed.y)}}},scales:{x:{ticks:{font:{size:9},color:'#9CA3AF',maxTicksLimit:12},grid:{display:false},border:{display:false}},y:{ticks:{font:{size:9},color:'#9CA3AF',callback:v=>v>=1000000?(v/1000000).toFixed(1)+'jt':v>=1000?Math.round(v/1000)+'rb':v},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}}}}});
 }
 
-// ────────────────────────────────
-// AI
-// ────────────────────────────────
 async function sendAI(){
   var q=document.getElementById('aiQ').value.trim();if(!q)return;
   var box=document.getElementById('aiResp'),btn=document.getElementById('aiBtn');
   box.className='ai-resp loading';box.textContent='Menganalisis data Anda…';
   btn.disabled=true;document.getElementById('aiQ').value='';
-  var ctxStr=G.snap&&Object.keys(G.snap).length
-    ?JSON.stringify(G.snap)
-    :'Belum ada data yang disinkronkan. Minta pengguna klik tombol Sync Meta terlebih dahulu.';
+  var ctxStr=G.snap&&Object.keys(G.snap).length?JSON.stringify(G.snap):'Belum ada data. Minta pengguna klik Sync Meta terlebih dahulu.';
   try{
-    // Gunakan Netlify Function proxy agar tidak kena CORS block
-    var r=await fetch('/api/claude',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-6',
-        max_tokens:900,
-        system:'Kamu adalah analis Meta Ads profesional. Jawab dalam Bahasa Indonesia, singkat (maks 5 poin), konkret, dan actionable. Sebut angka spesifik dari data. Hindari generalisasi.\n\nData Meta Ads pengguna:\n'+ctxStr,
-        messages:[{role:'user',content:q}]
-      })
-    });
-    if(!r.ok){
-      var errBody=await r.text();
-      throw new Error('HTTP '+r.status+': '+errBody);
-    }
+    var r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:900,system:'Kamu adalah analis Meta Ads profesional. Jawab dalam Bahasa Indonesia, singkat (maks 5 poin), konkret, dan actionable. Sebut angka spesifik dari data.\n\nData Meta Ads pengguna:\n'+ctxStr,messages:[{role:'user',content:q}]})});
+    if(!r.ok)throw new Error('HTTP '+r.status+': '+await r.text());
     var d=await r.json();
     if(d.error){box.className='ai-resp';box.textContent='Error API: '+d.error.message;}
     else if(d.content?.[0]?.text){box.className='ai-resp';box.textContent=d.content[0].text;}
     else{box.className='ai-resp';box.textContent='Respons kosong, coba lagi.';}
-  }catch(e){box.className='ai-resp';box.textContent='Error: '+e.message+'\n\nPastikan ANTHROPIC_API_KEY sudah diset di Netlify Environment Variables (Site settings → Environment variables).';}
+  }catch(e){box.className='ai-resp';box.textContent='Error: '+e.message+'\n\nPastikan ANTHROPIC_API_KEY sudah diset di Cloudflare Pages → Settings → Environment variables.';}
   btn.disabled=false;
 }
-function quickQ(q){goPage('ai',document.querySelectorAll('.nav-btn')[2]);document.getElementById('aiQ').value=q;sendAI();}
+function quickQ(q){go('ai',document.querySelectorAll('.nav-btn')[2]);document.getElementById('aiQ').value=q;sendAI();}
 
-// ────────────────────────────────
-// HELPERS
-// ────────────────────────────────
-function set(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function showErr(m){var b=document.getElementById('errBar');document.getElementById('errTxt').textContent=m;b.style.display='flex';}
-function hideErr(){document.getElementById('errBar').style.display='none';}
-
-// ────────────────────────────────
-// INIT
-// ────────────────────────────────
-initDates();
-loadCfg();
+initDates();loadCfg();
 setInterval(()=>{if(G.lastSync&&G.token)doSync();},60000);
 </script>
 </body>
